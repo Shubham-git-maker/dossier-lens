@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dossier Lens — Grounded Company Brochures</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok-bg: #ecfdf5;
+      --ok-fg: #047857;
+      --warn-bg: #fffbeb;
+      --warn-fg: #b45309;
+      --bad-bg: #fef2f2;
+      --bad-fg: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 900px;
+      margin: 36px auto;
+      padding: 0 20px;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    header {
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.85rem;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.primary-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button.primary-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .rendered-doc h1 {
+      font-size: 1.55rem;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      color: #0f172a;
+    }
+
+    .rendered-doc h2 {
+      font-size: 1.18rem;
+      margin: 20px 0 8px;
+      color: #1e3a8a;
+    }
+
+    .rendered-doc h3 {
+      font-size: 1.02rem;
+      margin: 14px 0 6px;
+      color: #0f172a;
+    }
+
+    .rendered-doc p {
+      margin: 0 0 10px;
+    }
+
+    .rendered-doc ul {
+      margin: 6px 0 14px;
+      padding-left: 20px;
+    }
+
+    .rendered-doc li {
+      margin-bottom: 6px;
+    }
+
+    details.audit-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    details.audit-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #1e293b;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.audit-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .pill-hint {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .audit-body {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .claim-item {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .badge-supported { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-partial { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-unsupported { background: var(--bad-bg); color: var(--bad-fg); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dossier Lens</h1>
+    <p>Clean company brochures first, optional competitor comparison next, and collapsible source verification at the bottom.</p>
+  </header>
+
+  <form id="gen-form" class="card">
+    <div class="grid">
+      <div>
+        <label for="company_name">Company Name</label>
+        <input id="company_name" name="company_name" placeholder="monday.com" required />
+      </div>
+      <div>
+        <label for="url">Website URL</label>
+        <input id="url" name="url" placeholder="[https://monday.com/](https://monday.com/)" required />
+      </div>
+      <div>
+        <label for="audience">Audience</label>
+        <select id="audience" name="audience">
+          <option value="general">General</option>
+          <option value="customer">Customer</option>
+          <option value="investor">Investor</option>
+          <option value="candidate">Candidate</option>
+        </select>
+      </div>
+      <div>
+        <label for="tone">Tone</label>
+        <select id="tone" name="tone">
+          <option value="clear">Clear</option>
+          <option value="executive">Executive</option>
+          <option value="technical">Technical</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="competitor_name">Competitor Name (Optional)</label>
+        <input id="competitor_name" name="competitor_name" placeholder="Asana" />
+      </div>
+      <div>
+        <label for="competitor_url">Competitor URL (Optional)</label>
+        <input id="competitor_url" name="competitor_url" placeholder="[https://asana.com/](https://asana.com/)" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="submit-btn" class="primary-btn" type="submit">Generate Brochure</button>
+      <span id="status-text" class="status-msg"></span>
+    </div>
+  </form>
+
+  <section id="brochure-card" class="card" style="display:none;">
+    <div id="brochure-output" class="rendered-doc"></div>
+  </section>
+
+  <section id="compare-card" class="card" style="display:none;">
+    <div id="compare-output" class="rendered-doc"></div>
+  </section>
+
+  <details id="audit-drawer" class="audit-drawer" style="display:none;">
+    <summary>
+      <span>Citations &amp; Fact-Check Report</span>
+      <span class="pill-hint">Click to expand / collapse</span>
+    </summary>
+    <div class="audit-body">
+      <p id="citation-summary" style="margin-top:0; font-weight:600;"></p>
+      <div id="claims-list"></div>
+    </div>
+  </details>
+
+  <script>
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatInline(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      return safe;
+    }
+
+    function renderMarkdownToHtml(md) {
+      const lines = md.splitlines ? md.splitlines() : md.split("\n");
+      const out = [];
+      let inList = false;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          if (inList) {
+            out.push("</ul>");
+            inList = false;
+          }
+          continue;
+        }
+
+        if (line.startsWith("### ")) {
+          if (inList) { out.push("</ul>"); inList = false; }
+          out.push(`<h3>${formatInline(line.slice(4))}</h3>`);
+        } else if (line.startsWith("## ")) {
+          if (inList) { out.push("</ul>"); inList = false; }
+          out.push(`<h2>${formatInline(line.slice(3))}</h2>`);
+        } else if (line.startsWith("# ")) {
+          if (inList) { out.push("</ul>"); inList = false; }
+          out.push(`<h1>${formatInline(line.slice(2))}</h1>`);
+        } else if (line.startsWith("- ") || line.startsWith("* ")) {
+          if (!inList) { out.push("<ul>"); inList = true; }
+          out.push(`<li>${formatInline(line.slice(2))}</li>`);
+        } else {
+          if (inList) { out.push("</ul>"); inList = false; }
+          out.push(`<p>${formatInline(line)}</p>`);
+        }
+      }
+
+      if (inList) out.push("</ul>");
+      return out.join("\n");
+    }
+
+    function badgeClass(status) {
+      if (status === "SUPPORTED") return "badge-supported";
+      if (status === "PARTIAL") return "badge-partial";
+      return "badge-unsupported";
+    }
+
+    const form = document.getElementById("gen-form");
+    const btn = document.getElementById("submit-btn");
+    const statusText = document.getElementById("status-text");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      statusText.textContent = "Generating brochure...";
+
+      document.getElementById("brochure-card").style.display = "none";
+      document.getElementById("compare-card").style.display = "none";
+      const drawer = document.getElementById("audit-drawer");
+      drawer.style.display = "none";
+      drawer.open = false;
+
+      const payload = {
+        company_name: document.getElementById("company_name").value.trim(),
+        url: document.getElementById("url").value.trim(),
+        audience: document.getElementById("audience").value,
+        tone: document.getElementById("tone").value,
+        save_files: false
+      };
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+
+        document.getElementById("brochure-output").innerHTML = renderMarkdownToHtml(data.brochure_md);
+        document.getElementById("brochure-card").style.display = "block";
+
+        const compName = document.getElementById("competitor_name").value.trim();
+        const compUrl = document.getElementById("competitor_url").value.trim();
+        if (compName && compUrl) {
+          statusText.textContent = "Running competitor comparison...";
+          const compRes = await fetch("/api/compare", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              primary_name: payload.company_name,
+              primary_url: payload.url,
+              competitor_name: compName,
+              competitor_url: compUrl,
+              save_file: false
+            })
+          });
+          const compData = await compRes.json();
+          if (compRes.ok) {
+            document.getElementById("compare-output").innerHTML = renderMarkdownToHtml(compData.comparison_md);
+            document.getElementById("compare-card").style.display = "block";
+          }
+        }
+
+        const invalid = data.citations.invalid_ids.length ? data.citations.invalid_ids.join(", ") : "None";
+        document.getElementById("citation-summary").textContent =
+          `Sources Checked: ${data.citations.valid_ids.join(", ")} | Invalid Citations: ${invalid}`;
+
+        const claimsContainer = document.getElementById("claims-list");
+        claimsContainer.innerHTML = "";
+        data.claims.forEach((c) => {
+          const div = document.createElement("div");
+          div.className = "claim-item";
+          const srcs = c.source_ids.length ? c.source_ids.join(", ") : "Unmapped";
+          div.innerHTML = `
+            <span class="badge ${badgeClass(c.status)}">${escapeHtml(c.status)}</span>
+            <span style="font-size:0.8rem; color:#64748b; margin-left:6px;">(${escapeHtml(srcs)})</span>
+            <div style="margin-top:4px; font-weight:500;">${escapeHtml(c.claim)}</div>
+            <div style="margin-top:4px; font-size:0.86rem; color:#475569;">${escapeHtml(c.note)}</div>
+          `;
+          claimsContainer.appendChild(div);
+        });
+        drawer.style.display = "block";
+        statusText.textContent = "Ready.";
+      } catch (err) {
+        statusText.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
